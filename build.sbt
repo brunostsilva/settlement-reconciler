@@ -4,7 +4,7 @@ ThisBuild / version      := "0.1.0"
 // Pekko HTTP is released separately from Pekko and requires a minimum Pekko version on the same major
 // line: bump them together (see DependencyVersionsSpec).
 val pekkoVersion     = "2.0.0"
-val pekkoHttpVersion = "2.0.0"
+val pekkoHttpVersion = "2.0.1"
 val circeVersion     = "0.14.17"
 
 lazy val root = (project in file("."))
