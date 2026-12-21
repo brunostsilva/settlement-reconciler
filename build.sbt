@@ -4,7 +4,7 @@ ThisBuild / version      := "0.1.0"
 // Pekko HTTP is released separately from Pekko and requires a minimum Pekko version on the same major
 // line: bump them together (see DependencyVersionsSpec).
 val pekkoVersion     = "2.0.0"
-val pekkoHttpVersion = "2.0.0"
+val pekkoHttpVersion = "2.0.1"
 val circeVersion     = "0.14.17"
 
 lazy val root = (project in file("."))
@@ -14,7 +14,7 @@ lazy val root = (project in file("."))
       "org.apache.pekko" %% "pekko-stream"      % pekkoVersion,
       "org.apache.pekko" %% "pekko-http"        % pekkoHttpVersion,
       "io.circe"         %% "circe-core"        % circeVersion,
-      "org.scalameta"    %% "munit"             % "1.3.6"      % Test,
+      "org.scalameta"    %% "munit"             % "1.3.7"      % Test,
       "io.circe"         %% "circe-parser"      % circeVersion % Test
     ),
     // `sbt run` starts the HTTP server; the CLI and the sample generator are run with runMain.
