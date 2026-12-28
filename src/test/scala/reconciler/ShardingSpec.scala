@@ -108,6 +108,20 @@ class ShardingSpec extends StreamSuite:
         case other => fail(s"expected only an UnsortedInputException, got $other")
   }
 
+  test("an unsorted file always fails a sharded run with the same error, whichever stream fails first") {
+    // The error also interrupts the shard files being written, which fail with an error of their own.
+    // Which one arrives first is a race, so one run proves little: this repeats it.
+    val tempDir    = Files.createTempDirectory("sharding")
+    val ledger     = csv("tx-1,1.00,BRL", "tx-3,3.00,BRL", "tx-2,2.00,BRL")
+    val settlement = csv("tx-1,1.00,BRL", "tx-2,2.00,BRL", "tx-3,3.00,BRL")
+    val failures = Source(1 to 2_000)
+      .mapAsync(4)(_ => Sharding.reconcile(ledger, settlement, 2, tempDir).runWith(Sink.ignore).failed)
+    runToSeq(failures).map { errors =>
+      val unexpected = errors.filterNot(_.isInstanceOf[UnsortedInputException])
+      assert(unexpected.isEmpty, s"${unexpected.size} of ${errors.size} runs failed with e.g. ${unexpected.headOption}")
+    }
+  }
+
   test("a single shard is a plain reconciliation, and fewer than one is an error") {
     intercept[IllegalArgumentException](Sharding.reconcile(csv(), csv(), 0))
     runToSeq(Sharding.reconcile(csv("tx-1,1.00,BRL"), csv("tx-1,1.00,BRL"), 1)).map { outputs =>
