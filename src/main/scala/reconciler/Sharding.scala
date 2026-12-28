@@ -5,7 +5,7 @@ import scala.concurrent.{ExecutionContext, Future, Promise}
 import scala.jdk.StreamConverters.*
 import scala.util.{Try, Using}
 import org.apache.pekko.NotUsed
-import org.apache.pekko.stream.FlowShape
+import org.apache.pekko.stream.{FlowShape, IOOperationIncompleteException}
 import org.apache.pekko.stream.scaladsl.{FileIO, Flow, GraphDSL, Keep, Partition, Source}
 import org.apache.pekko.util.ByteString
 
@@ -83,6 +83,12 @@ object Sharding:
           // concatLazy: the shards are only read once both files have been split without error.
           Reconciler
             .summarized(issues.concatLazy(shardResults))
+            // An unsorted file fails both `issues` and the shard files being written, and either failure may
+            // get here first: the one from a file wraps the original error, so it's unwrapped.
+            .mapError {
+              case error: IOOperationIncompleteException if error.getCause.isInstanceOf[UnsortedInputException] =>
+                error.getCause
+            }
             .watchTermination { (notUsed, done) =>
               done.onComplete(_ => deleteRecursively(dir))(using ExecutionContext.parasitic)
               notUsed
